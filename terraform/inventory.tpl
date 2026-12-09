@@ -1,0 +1,6 @@
+[dropit]
+dropit-server ansible_host=${ip}
+
+[dropit:vars]
+ansible_user=ubuntu
+ansible_ssh_private_key_file=~/.ssh/id_ed25519

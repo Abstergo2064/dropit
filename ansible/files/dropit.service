@@ -1,0 +1,25 @@
+
+[Unit]
+Description=DropIt Temporary File Sharing App
+After=network.target
+
+[Service]
+User=dropit
+Group=dropit
+WorkingDirectory=/opt/dropit
+
+Environment=DROPIT_DATA_DIR=/opt/dropit/data
+
+ExecStart=/usr/bin/gunicorn --bind 0.0.0.0:8080 --workers 2 app:app
+
+Restart=always
+RestartSec=2
+
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/dropit/uploads /opt/dropit/data
+
+[Install]
+WantedBy=multi-user.target

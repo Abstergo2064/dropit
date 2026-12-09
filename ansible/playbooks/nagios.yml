@@ -1,0 +1,55 @@
+- name: Install Nagios Monitoring
+  hosts: dropit
+  become: true
+
+  tasks:
+    - name: Install Nagios and monitoring plugins
+      ansible.builtin.apt:
+        name:
+          - nagios4
+          - nagios4-cgi
+          - monitoring-plugins-basic
+          - monitoring-plugins-standard
+          - apache2
+          - apache2-utils
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Enable Nagios Apache configuration
+      ansible.builtin.command:
+        cmd: a2enconf nagios4-cgi
+        creates: /etc/apache2/conf-enabled/nagios4-cgi.conf
+      notify: Restart Apache
+
+    - name: Enable and start Apache
+      ansible.builtin.systemd:
+        name: apache2
+        enabled: true
+        state: started
+
+    - name: Enable and start Nagios
+      ansible.builtin.systemd:
+        name: nagios4
+        enabled: true
+        state: started
+
+    - name: Deploy DropIt monitoring configuration
+      ansible.builtin.copy:
+        src: ../files/dropit.cfg
+        dest: /etc/nagios4/conf.d/dropit.cfg
+        owner: root
+        group: root
+        mode: "0644"
+      notify: Restart Nagios
+
+  handlers:
+    - name: Restart Apache
+      ansible.builtin.systemd:
+        name: apache2
+        state: restarted
+
+    - name: Restart Nagios
+      ansible.builtin.systemd:
+        name: nagios4
+        state: restarted
